@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guardias Pasivas</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-strong: #edf3ef;
+      --text: #1b2420;
+      --muted: #5d6b64;
+      --line: #cfd9d2;
+      --accent: #126c58;
+      --accent-dark: #0b4f42;
+      --accent-soft: #d9eee7;
+      --warning: #9a5d00;
+      --danger: #ad2f2f;
+      --shadow: 0 18px 45px rgba(36, 56, 47, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(244, 247, 245, 0.88), rgba(244, 247, 245, 0.96)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='520' viewBox='0 0 1200 520'%3E%3Crect width='1200' height='520' fill='%23dce8e1'/%3E%3Cpath d='M0 358c109-42 209-37 300 14s197 59 318 24 225-15 313 60 178 84 269 26v38H0z' fill='%23b9d0c3'/%3E%3Cpath d='M0 261c92-53 189-53 290 1s215 45 341-27 248-61 365 31 185 98 204 18v236H0z' fill='%23cfe0d6' opacity='.78'/%3E%3Cg fill='%2386aa99' opacity='.55'%3E%3Ccircle cx='178' cy='162' r='62'/%3E%3Ccircle cx='988' cy='118' r='82'/%3E%3Ccircle cx='706' cy='92' r='38'/%3E%3C/g%3E%3C/svg%3E") center top / cover no-repeat fixed;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1420px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px 0 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      display: none !important;
+      margin: 8px 0 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .period-pill {
+      min-width: 280px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: var(--shadow);
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gear-link {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--accent-dark);
+      font-size: 22px;
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+    }
+
+    .gear-link.visible {
+      display: grid;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel,
+    .calendar-shell,
+    .table-shell {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel + .panel {
+      margin-top: 16px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 11px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(18, 108, 88, 0.15);
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      border-radius: 6px;
+      padding: 0 14px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    a.btn {
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn.secondary {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn.secondary:hover {
+      background: var(--surface-strong);
+    }
+
+    .btn.danger {
+      background: #fff;
+      border: 1px solid #e5b5b5;
+      color: var(--danger);
+    }
+
+    .agents {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+      max-height: 360px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .agent-row {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) 38px;
+      gap: 8px;
+      align-items: center;
+      min-height: 60px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .rank {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .agent-name {
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .agent-meta {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: #fff3f3;
+      color: var(--danger);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .mini-btn {
+      min-height: 30px;
+      border-radius: 6px;
+      padding: 0 10px;
+      background: #fff3f3;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .mini-btn.secondary {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      min-height: 76px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 12px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 6px;
+      color: var(--accent-dark);
+      font-size: 22px;
+    }
+
+    .main {
+      min-width: 0;
+    }
+
+    .calendar-shell {
+      overflow: hidden;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .month-title {
+      margin: 0;
+      font-size: 22px;
+      color: var(--accent-dark);
+    }
+
+    .calendar-nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: var(--line);
+      gap: 1px;
+    }
+
+    .dow,
+    .day {
+      background: #fff;
+    }
+
+    .dow {
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .day {
+      min-height: 138px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .day.outside {
+      background: #f5f7f6;
+      color: #95a29b;
+    }
+
+    .day.in-period {
+      background: #fbfefd;
+    }
+
+    .date-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .date-badge {
+      display: inline-grid;
+      place-items: center;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 50%;
+    }
+
+    .day.in-period .date-badge {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .shift {
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      background: #eef8f5;
+      padding: 8px;
+      min-height: 76px;
+    }
+
+    .shift strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .shift span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 340px;
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .table-shell {
+      margin-top: 16px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: #fff;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--surface-strong);
+      color: var(--accent-dark);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .print-sheet-shell {
+      margin-top: 16px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .print-sheet {
+      min-width: 980px;
+      padding: 0;
+      color: #000;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .print-title {
+      margin: 0 0 14px;
+      text-align: center;
+      font-size: 24px;
+      line-height: 1.05;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .print-period {
+      margin: -6px 0 14px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+    }
+
+    .timeline-table,
+    .contact-table {
+      width: 100%;
+      min-width: 920px;
+      margin: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      background: #fff;
+      border: 1px solid #9fb0a8;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .timeline-table th,
+    .timeline-table td,
+    .contact-table td {
+      border: 0;
+      border-right: 1px solid #b8c8c0;
+      border-bottom: 1px solid #b8c8c0;
+      padding: 0;
+      color: #000;
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.15;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .timeline-table tr > :last-child,
+    .contact-table tr > :last-child {
+      border-right: 0;
+    }
+
+    .timeline-table tbody tr:last-child td,
+    .contact-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .timeline-table .agent-heading {
+      width: 190px;
+      padding-left: 8px;
+      background: #eef6f2;
+      color: var(--accent-dark);
+      font-size: 10px;
+      font-weight: 900;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .timeline-table .agent-cell {
+      width: 190px;
+      height: 26px;
+      padding: 0 8px;
+      background: #fbfdfc;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeline-table .month-head {
+      height: 24px;
+      background: #e7f1ec;
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .timeline-table .date-head {
+      height: 22px;
+      background: #f8fbf9;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .timeline-table .guard-cell {
+      height: 26px;
+      width: 22px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .timeline-table .guard-cell.filled {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .print-spacer {
+      height: 22px;
+    }
+
+    .contact-table td {
+      height: 28px;
+      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .contact-table .contact-name {
+      width: 240px;
+      background: #fbfdfc;
+    }
+
+    .contact-table .contact-phone {
+      width: 220px;
+    }
+
+    .notice {
+      margin-top: 12px;
+      color: var(--warning);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .period-range-label {
+      min-height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .topbar,
+      .sidebar,
+      .summary,
+      .calendar-shell,
+      .table-shell {
+        display: none;
+      }
+
+      .app {
+        width: 100%;
+        padding: 0;
+      }
+
+      .workspace {
+        display: block;
+      }
+
+      .print-sheet-shell {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+        overflow: visible;
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .print-sheet {
+        min-width: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .timeline-table .guard-cell,
+      .timeline-table .guard-cell.filled {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .timeline-table,
+      .contact-table {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+      }
+
+      @page {
+        size: landscape;
+        margin: 8mm;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .topbar,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        display: grid;
+      }
+
+      .period-pill {
+        min-width: 0;
+      }
+
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100% - 20px, 1420px);
+        padding-top: 12px;
+      }
+
+      .two,
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar {
+        display: block;
+        background: transparent;
+      }
+
+      .dow {
+        display: none;
+      }
+
+      .day {
+        min-height: auto;
+        margin-bottom: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .day.outside {
+        display: none;
+      }
+
+      .calendar-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>Guardias pasivas</h1>
+      </div>
+      <div class="header-actions">
+        <a class="gear-link" id="usersGear" href="usuarios.html" title="Gestionar usuarios">⚙</a>
+        <div class="period-pill" id="periodLabel">Sin diagrama generado</div>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>Cargar guardia</h2>
+          <div class="form-grid">
+            <label>
+              Mes de referencia
+              <input id="periodMonth" type="month">
+            </label>
+            <div class="period-range-label" id="periodRangeLabel">Período</div>
+            <div class="two">
+              <label>
+                Fecha desde
+                <input id="periodStart" type="date">
+              </label>
+              <label>
+                Fecha hasta
+                <input id="periodEnd" type="date">
+              </label>
+            </div>
+            <label>
+              Agente
+              <select id="startAgent"></select>
+            </label>
+          </div>
+          <div class="actions">
+            <button class="btn" id="generateBtn" type="button">Agregar guardia</button>
+            <a class="btn secondary" href="agentes.html">Gestionar agentes</a>
+            <a class="btn secondary" href="resumen.html">Resumen anual</a>
+            <button class="btn secondary" id="clearScheduleBtn" type="button">Limpiar guardias</button>
+            <button class="btn secondary" id="printBtn" type="button">Imprimir</button>
+            <button class="btn danger" id="logoutBtn" type="button">Salir</button>
+          </div>
+          <p class="notice" id="notice"></p>
+        </section>
+
+        <section class="panel" hidden>
+          <h2>Agentes</h2>
+          <form id="agentForm" class="form-grid">
+            <div class="two">
+              <label>
+                Nombre
+                <input id="firstName" autocomplete="given-name" required>
+              </label>
+              <label>
+                Apellido
+                <input id="lastName" autocomplete="family-name" required>
+              </label>
+            </div>
+            <label>
+              Dirección
+              <input id="address" autocomplete="street-address" required>
+            </label>
+            <label>
+              Teléfono
+              <input id="phone" autocomplete="tel" required>
+            </label>
+            <button class="btn" type="submit">Agregar agente</button>
+          </form>
+          <div class="agents" id="agentsList"></div>
+          <div class="actions">
+            <button class="btn secondary" id="seedBtn" type="button">Cargar ejemplo</button>
+            <button class="btn danger" id="clearBtn" type="button">Vaciar</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="main">
+        <section class="calendar-shell" hidden>
+          <div class="calendar-header">
+            <h2 class="month-title" id="monthTitle">Calendario</h2>
+            <div class="calendar-nav">
+              <button class="btn secondary" id="prevMonth" type="button" title="Mes anterior">‹</button>
+              <button class="btn secondary" id="nextMonth" type="button" title="Mes siguiente">›</button>
+            </div>
+          </div>
+          <div id="calendar"></div>
+        </section>
+
+        <section class="table-shell" id="tableShell"></section>
+        <section class="print-sheet-shell" id="printSheetShell"></section>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = "guardias-pasivas-agentes";
+    const scheduleKey = "guardias-pasivas-diagrama";
+    const useServer = location.protocol !== "file:";
+    const dayMs = 24 * 60 * 60 * 1000;
+    const weekdays = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+    const months = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const monthShorts = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const guardColors = ["#92d050", "#ff1b14", "#173f7f", "#ffd966", "#8dd7f7", "#c58be8", "#f4b183", "#70ad47", "#a9d18e", "#5b9bd5"];
+
+    const sampleAgents = [
+      { firstName: "Ana", lastName: "Pereyra", address: "Av. San Martín 1240", phone: "381 455-1020" },
+      { firstName: "Carlos", lastName: "Medina", address: "Belgrano 580", phone: "381 455-1031" },
+      { firstName: "María", lastName: "Luna", address: "Las Heras 910", phone: "381 455-1042" },
+      { firstName: "Jorge", lastName: "Salvatierra", address: "Rivadavia 315", phone: "381 455-1053" },
+      { firstName: "Lucía", lastName: "Romero", address: "9 de Julio 742", phone: "381 455-1064" }
+    ];
+
+    const els = {
+      periodMonth: document.querySelector("#periodMonth"),
+      periodStart: document.querySelector("#periodStart"),
+      periodEnd: document.querySelector("#periodEnd"),
+      periodRangeLabel: document.querySelector("#periodRangeLabel"),
+      usersGear: document.querySelector("#usersGear"),
+      startAgent: document.querySelector("#startAgent"),
+      generateBtn: document.querySelector("#generateBtn"),
+      clearScheduleBtn: document.querySelector("#clearScheduleBtn"),
+      logoutBtn: document.querySelector("#logoutBtn"),
+      printBtn: document.querySelector("#printBtn"),
+      notice: document.querySelector("#notice"),
+      agentForm: document.querySelector("#agentForm"),
+      firstName: document.querySelector("#firstName"),
+      lastName: document.querySelector("#lastName"),
+      address: document.querySelector("#address"),
+      phone: document.querySelector("#phone"),
+      agentsList: document.querySelector("#agentsList"),
+      seedBtn: document.querySelector("#seedBtn"),
+      clearBtn: document.querySelector("#clearBtn"),
+      calendar: document.querySelector("#calendar"),
+      monthTitle: document.querySelector("#monthTitle"),
+      periodLabel: document.querySelector("#periodLabel"),
+      prevMonth: document.querySelector("#prevMonth"),
+      nextMonth: document.querySelector("#nextMonth"),
+      tableShell: document.querySelector("#tableShell"),
+      printSheetShell: document.querySelector("#printSheetShell")
+    };
+
+    let agents = [];
+    let activeSchedule = null;
+    let visibleMonth = new Date();
+
+    function endpointForKey(key) {
+      return key === storageKey ? "/api/agents" : "/api/schedule";
+    }
+
+    async function loadJson(key, fallback) {
+      if (useServer) {
+        const response = await fetch(endpointForKey(key));
+        if (!response.ok) return fallback;
+        return await response.json();
+      }
+
+      try {
+        return JSON.parse(localStorage.getItem(key)) || fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    async function saveAgents() {
+      if (useServer) {
+        const response = await fetch("/api/agents", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(agents)
+        });
+        if (response.status === 401) location.href = "login.html";
+        return;
+      }
+      localStorage.setItem(storageKey, JSON.stringify(agents));
+    }
+
+    async function saveSchedule() {
+      if (!activeSchedule) {
+        await clearSchedule();
+        return;
+      }
+      if (useServer) {
+        const response = await fetch("/api/schedule", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(activeSchedule)
+        });
+        if (response.status === 401) location.href = "login.html";
+        return;
+      }
+      localStorage.setItem(scheduleKey, JSON.stringify(activeSchedule));
+    }
+
+    async function clearSchedule() {
+      activeSchedule = null;
+      if (useServer) {
+        const response = await fetch("/api/schedule", { method: "DELETE" });
+        if (response.status === 401) location.href = "login.html";
+      } else {
+        localStorage.removeItem(scheduleKey);
+      }
+    }
+
+    async function clearAgents() {
+      agents = [];
+      if (useServer) {
+        const response = await fetch("/api/agents", { method: "DELETE" });
+        if (response.status === 401) location.href = "login.html";
+      } else {
+        localStorage.removeItem(storageKey);
+      }
+      await clearSchedule();
+    }
+
+    function dateOnly(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function toIso(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function fromIso(value) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function formatDate(value) {
+      const date = typeof value === "string" ? fromIso(value) : value;
+      return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date.getFullYear()}`;
+    }
+
+    function formatPeriod(startIso, endIso) {
+      return `${formatDate(startIso)} al ${formatDate(endIso)}`;
+    }
+
+    function fullName(agent) {
+      return `${agent.lastName}, ${agent.firstName}`;
+    }
+
+    function fullNameNatural(agent) {
+      return `${agent.lastName} ${agent.firstName}`;
+    }
+
+    function addDays(date, days) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function daysBetween(start, end) {
+      return Math.round((dateOnly(end) - dateOnly(start)) / dayMs) + 1;
+    }
+
+    function monthValue(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function monthYearShort(date) {
+      return `${monthShorts[date.getMonth()]}-${String(date.getFullYear()).slice(-2)}`;
+    }
+
+    function referencePeriodLabel(startIso, endIso) {
+      if (!startIso || !endIso) return "Período";
+      const start = fromIso(startIso);
+      const end = fromIso(endIso);
+      return `${months[start.getMonth()]} - ${months[end.getMonth()]} ${end.getFullYear()}`;
+    }
+
+    function datesInRange(startIso, endIso) {
+      const dates = [];
+      if (!startIso || !endIso) return dates;
+      const start = fromIso(startIso);
+      const end = fromIso(endIso);
+      const totalDays = daysBetween(start, end);
+      for (let i = 0; i < totalDays; i += 1) {
+        dates.push(addDays(start, i));
+      }
+      return dates;
+    }
+
+    function periodFromMonthValue(value) {
+      const [year, month] = value.split("-").map(Number);
+      if (!year || !month) return null;
+      return {
+        startIso: toIso(new Date(year, month - 1, 16)),
+        endIso: toIso(new Date(year, month, 15))
+      };
+    }
+
+    function currentPrintPeriod() {
+      const selectedPeriod = periodFromMonthValue(els.periodMonth.value);
+      if (selectedPeriod) return selectedPeriod;
+      if (!activeSchedule) return null;
+      return {
+        startIso: activeSchedule.printStartIso || activeSchedule.startIso,
+        endIso: activeSchedule.printEndIso || activeSchedule.endIso
+      };
+    }
+
+    function setDefaultMonth() {
+      const now = new Date();
+      els.periodMonth.value = monthValue(now);
+      setDefaultRangeFromMonth();
+      visibleMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    }
+
+    function setDefaultRangeFromMonth() {
+      const period = periodFromMonthValue(els.periodMonth.value);
+      if (!period) return;
+      els.periodStart.value = period.startIso;
+      els.periodEnd.value = period.endIso;
+      els.periodRangeLabel.textContent = referencePeriodLabel(period.startIso, period.endIso);
+    }
+
+    function renderAgents() {
+      if (!agents.length) {
+        els.agentsList.innerHTML = `<div class="empty-state">No hay agentes cargados.</div>`;
+      } else {
+        els.agentsList.innerHTML = agents.map((agent, index) => `
+          <div class="agent-row">
+            <div class="rank">${index + 1}</div>
+            <div>
+              <div class="agent-name">${escapeHtml(fullName(agent))}</div>
+              <div class="agent-meta">${escapeHtml(agent.address)}<br>${escapeHtml(agent.phone)}</div>
+            </div>
+            <button class="icon-btn" type="button" title="Quitar agente" data-remove="${index}">×</button>
+          </div>
+        `).join("");
+      }
+
+      const sortedAgents = agents
+        .map((agent, index) => ({ agent, index }))
+        .filter(({ agent }) => agent.active !== false)
+        .sort((a, b) => fullName(a.agent).localeCompare(fullName(b.agent), "es", { sensitivity: "base" }));
+
+      els.startAgent.innerHTML = sortedAgents.length
+        ? `<option value="">Seleccionar agente</option>${sortedAgents.map(({ agent, index }) => `<option value="${index}">${escapeHtml(fullName(agent))}</option>`).join("")}`
+        : `<option value="">Sin agentes activos</option>`;
+    }
+
+    async function addManualGuard() {
+      els.notice.textContent = "";
+      if (!agents.length) {
+        els.notice.textContent = "Cargá al menos un agente para asignarle una guardia.";
+        return;
+      }
+
+      const startDate = fromIso(els.periodStart.value);
+      const endDate = fromIso(els.periodEnd.value);
+      if (!els.periodStart.value || !els.periodEnd.value || endDate < startDate) {
+        els.notice.textContent = "Revisá el rango de fechas: la fecha hasta debe ser igual o posterior a la fecha desde.";
+        return;
+      }
+
+      if (els.startAgent.value === "") {
+        els.notice.textContent = "Seleccioná un agente para asignarle la guardia.";
+        return;
+      }
+
+      const agentIndex = Number(els.startAgent.value);
+      const agent = agents[agentIndex];
+      const totalDays = daysBetween(startDate, endDate);
+      const existingRanges = activeSchedule && Array.isArray(activeSchedule.ranges)
+        ? activeSchedule.ranges
+        : [];
+      const newRange = {
+        startIso: toIso(startDate),
+        endIso: toIso(endDate),
+        agentIndex,
+        agent: { ...agent },
+        priority: agentIndex + 1,
+        days: totalDays,
+        status: "done"
+      };
+
+      if (existingRanges.some((range) => rangesOverlap(newRange, range))) {
+        els.notice.textContent = "Ese rango se superpone con una guardia ya cargada. Revisá las fechas o quitá la guardia anterior.";
+        return;
+      }
+
+      activeSchedule = buildSchedule([...existingRanges, newRange], periodFromMonthValue(els.periodMonth.value));
+      visibleMonth = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+      await saveSchedule();
+      els.periodStart.value = "";
+      els.periodEnd.value = "";
+      els.startAgent.value = "";
+      renderAll();
+    }
+
+    function rangesOverlap(a, b) {
+      if (!a.startIso || !a.endIso || !b.startIso || !b.endIso) return false;
+      return a.startIso <= b.endIso && b.startIso <= a.endIso;
+    }
+
+    function buildSchedule(ranges, printPeriod = null) {
+      const orderedRanges = ranges
+        .filter((range) => range.startIso && range.endIso)
+        .sort((a, b) => a.startIso.localeCompare(b.startIso));
+      const assignments = [];
+      const counts = {};
+
+      agents.forEach((agent) => {
+        counts[fullName(agent)] = 0;
+      });
+
+      orderedRanges.forEach((range) => {
+        const rangeStart = fromIso(range.startIso);
+        const rangeEnd = fromIso(range.endIso);
+        const totalDays = daysBetween(rangeStart, rangeEnd);
+        range.days = totalDays;
+        range.status = range.status || "done";
+        counts[fullName(range.agent)] = (counts[fullName(range.agent)] || 0) + totalDays;
+
+        for (let day = 0; day < totalDays; day += 1) {
+          assignments.push({
+            date: toIso(addDays(rangeStart, day)),
+            rangeStartIso: range.startIso,
+            rangeEndIso: range.endIso,
+            agentIndex: range.agentIndex,
+            agent: { ...range.agent },
+            priority: range.priority,
+            status: range.status || "done"
+          });
+        }
+      });
+
+      return {
+        startIso: orderedRanges[0].startIso,
+        endIso: orderedRanges[orderedRanges.length - 1].endIso,
+        printStartIso: printPeriod ? printPeriod.startIso : orderedRanges[0].startIso,
+        printEndIso: printPeriod ? printPeriod.endIso : orderedRanges[orderedRanges.length - 1].endIso,
+        startIndex: orderedRanges[0].agentIndex,
+        createdAt: new Date().toISOString(),
+        assignments,
+        ranges: orderedRanges,
+        counts
+      };
+    }
+
+    function renderCalendar() {
+      if (!activeSchedule) {
+        els.monthTitle.textContent = "Calendario";
+        els.calendar.innerHTML = `<div class="empty-state">Generá un diagrama para ver las guardias pasivas en calendario.</div>`;
+        els.tableShell.innerHTML = "";
+        renderPrintSheet();
+        return;
+      }
+
+      const monthStart = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
+      const monthEnd = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0);
+      const startOffset = (monthStart.getDay() + 6) % 7;
+      const gridStart = addDays(monthStart, -startOffset);
+      const totalCells = Math.ceil((startOffset + monthEnd.getDate()) / 7) * 7;
+      const assignmentMap = new Map(activeSchedule.assignments.map((item) => [item.date, item]));
+      const start = fromIso(activeSchedule.startIso);
+      const end = fromIso(activeSchedule.endIso);
+
+      els.monthTitle.textContent = `${months[visibleMonth.getMonth()]} ${visibleMonth.getFullYear()}`;
+      const cells = weekdays.map((day) => `<div class="dow">${day}</div>`);
+
+      for (let i = 0; i < totalCells; i += 1) {
+        const date = addDays(gridStart, i);
+        const iso = toIso(date);
+        const item = assignmentMap.get(iso);
+        const outside = date.getMonth() !== visibleMonth.getMonth();
+        const inPeriod = date >= start && date <= end;
+
+        cells.push(`
+          <div class="day ${outside ? "outside" : ""} ${inPeriod ? "in-period" : ""}">
+            <div class="date-line">
+              <span class="date-badge">${date.getDate()}</span>
+              ${item ? `<span>#${item.priority}</span>` : ""}
+            </div>
+            ${item ? `
+              <div class="shift">
+                <strong>${escapeHtml(fullName(item.agent))}</strong>
+                <span>${formatDate(item.rangeStartIso || item.date)} al ${formatDate(item.rangeEndIso || item.date)}</span>
+                <span>${escapeHtml(item.agent.address)}</span>
+                <span>${escapeHtml(item.agent.phone)}</span>
+              </div>
+            ` : ""}
+          </div>
+        `);
+      }
+
+      els.calendar.innerHTML = `<div class="calendar">${cells.join("")}</div>`;
+      renderTable();
+      renderPrintSheet();
+    }
+
+    function renderTable() {
+      if (!activeSchedule) return;
+      const printPeriod = currentPrintPeriod();
+      const visibleRanges = (activeSchedule.ranges || []).filter((item) => {
+        if (!printPeriod) return true;
+        return rangesOverlap(item, printPeriod);
+      });
+
+      els.tableShell.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha desde</th>
+              <th>Fecha hasta</th>
+              <th>Prioridad</th>
+              <th>Agente</th>
+              <th>Dirección</th>
+              <th>Teléfono</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${visibleRanges.length ? visibleRanges.map((item) => {
+              const originalIndex = activeSchedule.ranges.indexOf(item);
+              return `
+              <tr>
+                <td>${item.startIso ? formatDate(item.startIso) : "Sin asignar"}</td>
+                <td>${item.endIso ? formatDate(item.endIso) : "Sin asignar"}</td>
+                <td>${item.priority}</td>
+                <td>${escapeHtml(fullName(item.agent))}</td>
+                <td>${escapeHtml(item.agent.address)}</td>
+                <td>${escapeHtml(item.agent.phone)}</td>
+                <td>
+                  <button class="mini-btn" type="button" data-remove-range="${originalIndex}">Quitar</button>
+                </td>
+              </tr>
+            `;
+            }).join("") : `
+              <tr>
+                <td colspan="7">No hay guardias cargadas para el mes de referencia.</td>
+              </tr>
+            `}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderPrintSheet() {
+      if (!activeSchedule || !agents.length) {
+        els.printSheetShell.innerHTML = `
+          <div class="print-sheet">
+            <h2 class="print-title">Guardias pasivas del servicio de estadisticas</h2>
+            <div class="empty-state">Cargá guardias para generar la planilla de impresión.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const printPeriod = currentPrintPeriod();
+      const printStartIso = printPeriod.startIso;
+      const printEndIso = printPeriod.endIso;
+      const printedPeriodLabel = referencePeriodLabel(printStartIso, printEndIso);
+      const periodDates = datesInRange(printStartIso, printEndIso);
+      const assignmentMap = new Map(activeSchedule.assignments.map((item) => [item.date, item]));
+      const affectedAgentIndexes = new Set(
+        periodDates
+          .map((date) => assignmentMap.get(toIso(date)))
+          .filter(Boolean)
+          .map((item) => item.agentIndex)
+      );
+      const affectedAgents = agents
+        .map((agent, index) => ({ agent, agentIndex: index }))
+        .filter((item) => affectedAgentIndexes.has(item.agentIndex));
+      const monthGroups = [];
+
+      periodDates.forEach((date) => {
+        const label = monthYearShort(date);
+        const current = monthGroups[monthGroups.length - 1];
+        if (current && current.label === label) {
+          current.count += 1;
+        } else {
+          monthGroups.push({ label, count: 1 });
+        }
+      });
+
+      const monthRow = `
+        <tr>
+          <th class="agent-heading"></th>
+          ${monthGroups.map((group) => `<th class="month-head" colspan="${group.count}">${group.label}</th>`).join("")}
+        </tr>
+      `;
+      const dateRow = `
+        <tr>
+          <th class="agent-heading">AGENTE-DIA</th>
+          ${periodDates.map((date) => `<th class="date-head">${date.getDate()}</th>`).join("")}
+        </tr>
+      `;
+      const agentRows = affectedAgents.map(({ agent, agentIndex }) => `
+        <tr>
+          <td class="agent-cell">${escapeHtml(fullNameNatural(agent))}</td>
+          ${periodDates.map((date) => {
+            const item = assignmentMap.get(toIso(date));
+            const color = item && item.agentIndex === agentIndex ? guardColors[agentIndex % guardColors.length] : "";
+            return `<td class="guard-cell ${color ? "filled" : ""}" style="${color ? `background:${color};background-color:${color}` : ""}"></td>`;
+          }).join("")}
+        </tr>
+      `).join("");
+      const contacts = affectedAgents.map(({ agent }) => `
+        <tr>
+          <td class="contact-name">${escapeHtml(fullNameNatural(agent))}</td>
+          <td>${escapeHtml(agent.address)}</td>
+          <td class="contact-phone">Cel: ${escapeHtml(agent.phone)}</td>
+        </tr>
+      `).join("");
+
+      els.printSheetShell.innerHTML = `
+        <div class="print-sheet">
+          <h2 class="print-title">Guardias pasivas del servicio de estadisticas</h2>
+          <div class="print-period">${printedPeriodLabel}</div>
+          <table class="timeline-table">
+            <thead>${monthRow}${dateRow}</thead>
+            <tbody>${agentRows || `<tr><td class="agent-cell" colspan="${periodDates.length + 1}">No hay agentes afectados en este período.</td></tr>`}</tbody>
+          </table>
+          <div class="print-spacer"></div>
+          <table class="contact-table">
+            <tbody>${contacts}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderAgents();
+      els.periodLabel.textContent = activeSchedule
+        ? `Guardia ${referencePeriodLabel(activeSchedule.printStartIso || activeSchedule.startIso, activeSchedule.printEndIso || activeSchedule.endIso)}`
+        : "Sin diagrama generado";
+      if (!activeSchedule) {
+        els.tableShell.innerHTML = "";
+      } else {
+        renderTable();
+      }
+      renderPrintSheet();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    els.agentForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      agents.push({
+        firstName: els.firstName.value.trim(),
+        lastName: els.lastName.value.trim(),
+        address: els.address.value.trim(),
+        phone: els.phone.value.trim()
+      });
+      await saveAgents();
+      els.agentForm.reset();
+      renderAll();
+    });
+
+    els.agentsList.addEventListener("click", async (event) => {
+      const removeIndex = event.target.dataset.remove;
+      if (removeIndex === undefined) return;
+      agents.splice(Number(removeIndex), 1);
+      await saveAgents();
+      await clearSchedule();
+      renderAll();
+    });
+
+    els.seedBtn.addEventListener("click", async () => {
+      agents = sampleAgents.map((agent) => ({ ...agent }));
+      await saveAgents();
+      renderAll();
+    });
+
+    els.clearBtn.addEventListener("click", async () => {
+      await clearAgents();
+      renderAll();
+    });
+
+    els.tableShell.addEventListener("click", async (event) => {
+      const removeIndex = event.target.dataset.removeRange;
+      if (removeIndex === undefined || !activeSchedule) return;
+      const ranges = [...activeSchedule.ranges];
+      ranges.splice(Number(removeIndex), 1);
+      activeSchedule = ranges.length ? buildSchedule(ranges, {
+        startIso: activeSchedule.printStartIso || activeSchedule.startIso,
+        endIso: activeSchedule.printEndIso || activeSchedule.endIso
+      }) : null;
+      if (activeSchedule) {
+        await saveSchedule();
+      } else {
+        await clearSchedule();
+      }
+      renderAll();
+    });
+
+    els.generateBtn.addEventListener("click", addManualGuard);
+    els.clearScheduleBtn.addEventListener("click", async () => {
+      await clearSchedule();
+      renderAll();
+    });
+    els.periodMonth.addEventListener("change", async () => {
+      setDefaultRangeFromMonth();
+      if (activeSchedule) {
+        const printPeriod = periodFromMonthValue(els.periodMonth.value);
+        activeSchedule = buildSchedule(activeSchedule.ranges, printPeriod);
+        await saveSchedule();
+        renderAll();
+      }
+    });
+    els.printBtn.addEventListener("click", () => window.print());
+    els.logoutBtn.addEventListener("click", async () => {
+      if (useServer) {
+        await fetch("/api/logout", { method: "POST" });
+      }
+      location.href = "login.html";
+    });
+    els.prevMonth.addEventListener("click", () => {
+      visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    els.nextMonth.addEventListener("click", () => {
+      visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    async function init() {
+      if (useServer) {
+        const session = await fetch("/api/session").then((response) => response.json());
+        if (session.user && session.user.isAdmin) {
+          els.usersGear.classList.add("visible");
+        }
+      }
+      agents = await loadJson(storageKey, []);
+      activeSchedule = await loadJson(scheduleKey, null);
+      if (activeSchedule && !Array.isArray(activeSchedule.ranges)) {
+        await clearSchedule();
+      }
+      if (activeSchedule && (!activeSchedule.printStartIso || !activeSchedule.printEndIso)) {
+        const savedPeriod = periodFromMonthValue(monthValue(fromIso(activeSchedule.startIso)));
+        activeSchedule.printStartIso = savedPeriod.startIso;
+        activeSchedule.printEndIso = savedPeriod.endIso;
+        await saveSchedule();
+      }
+
+      setDefaultMonth();
+      if (activeSchedule) {
+        const restoredPrintStart = activeSchedule.printStartIso || activeSchedule.startIso;
+        const restoredPrintEnd = activeSchedule.printEndIso || activeSchedule.endIso;
+        visibleMonth = new Date(fromIso(restoredPrintStart).getFullYear(), fromIso(restoredPrintStart).getMonth(), 1);
+        els.periodMonth.value = monthValue(fromIso(restoredPrintStart));
+        els.periodStart.value = restoredPrintStart;
+        els.periodEnd.value = restoredPrintEnd;
+        els.periodRangeLabel.textContent = referencePeriodLabel(restoredPrintStart, restoredPrintEnd);
+      }
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>

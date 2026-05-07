@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usuarios</title>
+  <style>
+    :root {
+      --bg: #eef4f1;
+      --surface: #fff;
+      --line: #c9d5cf;
+      --text: #1b2420;
+      --muted: #5d6b64;
+      --accent: #147b65;
+      --accent-dark: #0f5f4f;
+      --accent-soft: #d9eee7;
+      --danger: #b32632;
+      --danger-soft: #fff0f1;
+      --shadow: 0 18px 45px rgba(36, 56, 47, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 22px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      letter-spacing: 0;
+    }
+
+    .panel {
+      width: min(100%, 980px);
+      margin: 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    h1 { margin: 0; font-size: 22px; }
+
+    a {
+      color: var(--accent-dark);
+      font-weight: 900;
+      text-decoration: none;
+    }
+
+    form {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    input {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font: inherit;
+    }
+
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .checks input {
+      min-height: 16px;
+      width: 16px;
+      accent-color: var(--accent);
+    }
+
+    button {
+      min-height: 36px;
+      border: 0;
+      border-radius: 6px;
+      padding: 0 12px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .mini-btn {
+      min-height: 26px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 10px;
+      font-size: 13px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #edf5f1;
+      color: #005446;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .notice {
+      min-height: 18px;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="topline">
+      <h1>Usuarios</h1>
+      <a href="index.html">Volver</a>
+    </div>
+
+    <form id="userForm">
+      <div class="grid">
+        <label>Apellido<input id="lastName" required></label>
+        <label>Nombre<input id="firstName" required></label>
+        <label>Email<input id="email" type="email" required></label>
+        <label>DNI / usuario<input id="dni" required></label>
+        <label>Contraseña<input id="password" type="password" autocomplete="new-password"></label>
+      </div>
+      <div class="checks">
+        <label><input id="isAdmin" type="checkbox"> Administrador</label>
+        <label><input id="active" type="checkbox" checked> Activo</label>
+      </div>
+      <div class="notice" id="notice"></div>
+      <div>
+        <button id="submitBtn" type="submit">Agregar usuario</button>
+        <button class="secondary" id="cancelBtn" type="button" hidden>Cancelar edición</button>
+      </div>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Apellido y nombre</th>
+          <th>Email</th>
+          <th>DNI</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="usersBody"></tbody>
+    </table>
+  </main>
+
+  <script>
+    const els = {
+      form: document.querySelector("#userForm"),
+      firstName: document.querySelector("#firstName"),
+      lastName: document.querySelector("#lastName"),
+      email: document.querySelector("#email"),
+      dni: document.querySelector("#dni"),
+      password: document.querySelector("#password"),
+      isAdmin: document.querySelector("#isAdmin"),
+      active: document.querySelector("#active"),
+      notice: document.querySelector("#notice"),
+      submitBtn: document.querySelector("#submitBtn"),
+      cancelBtn: document.querySelector("#cancelBtn"),
+      usersBody: document.querySelector("#usersBody")
+    };
+
+    let users = [];
+    let editingId = null;
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function loadUsers() {
+      const response = await fetch("/api/users");
+      if (response.status === 403) {
+        location.href = "index.html";
+        return;
+      }
+      users = await response.json();
+      renderUsers();
+    }
+
+    function renderUsers() {
+      els.usersBody.innerHTML = users.map((user) => `
+        <tr>
+          <td>${escapeHtml(user.lastName)}, ${escapeHtml(user.firstName)}</td>
+          <td>${escapeHtml(user.email)}</td>
+          <td>${escapeHtml(user.dni)}</td>
+          <td>${user.isAdmin ? "Admin" : "Usuario"}</td>
+          <td>${user.active ? "Activo" : "Inactivo"}</td>
+          <td><button class="mini-btn" type="button" data-edit="${user.id}">Editar</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function payload() {
+      return {
+        firstName: els.firstName.value.trim(),
+        lastName: els.lastName.value.trim(),
+        email: els.email.value.trim(),
+        dni: els.dni.value.trim(),
+        password: els.password.value,
+        isAdmin: els.isAdmin.checked,
+        active: els.active.checked
+      };
+    }
+
+    els.form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      els.notice.textContent = "";
+      const data = payload();
+      if (!editingId && !data.password) {
+        els.notice.textContent = "La contraseña es obligatoria para crear usuario.";
+        return;
+      }
+
+      const response = await fetch(editingId ? `/api/users/${editingId}` : "/api/users", {
+        method: editingId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (response.status === 409) {
+        els.notice.textContent = "Ya existe un usuario con ese DNI.";
+        return;
+      }
+      if (!response.ok) {
+        els.notice.textContent = "No se pudo guardar el usuario.";
+        return;
+      }
+      resetForm();
+      await loadUsers();
+    });
+
+    els.usersBody.addEventListener("click", (event) => {
+      const id = event.target.dataset.edit;
+      if (!id) return;
+      const user = users.find((item) => item.id === Number(id));
+      if (!user) return;
+      editingId = user.id;
+      els.firstName.value = user.firstName;
+      els.lastName.value = user.lastName;
+      els.email.value = user.email;
+      els.dni.value = user.dni;
+      els.password.value = "";
+      els.password.placeholder = "Dejar vacío para conservar";
+      els.isAdmin.checked = user.isAdmin;
+      els.active.checked = user.active;
+      els.submitBtn.textContent = "Guardar cambios";
+      els.cancelBtn.hidden = false;
+      els.lastName.focus();
+    });
+
+    els.cancelBtn.addEventListener("click", resetForm);
+
+    function resetForm() {
+      editingId = null;
+      els.form.reset();
+      els.active.checked = true;
+      els.password.placeholder = "";
+      els.submitBtn.textContent = "Agregar usuario";
+      els.cancelBtn.hidden = true;
+      els.notice.textContent = "";
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

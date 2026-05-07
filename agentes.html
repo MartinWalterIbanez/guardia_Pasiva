@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef4f1;
+      --surface: #ffffff;
+      --text: #1b2420;
+      --muted: #5d6b64;
+      --line: #c9d5cf;
+      --accent: #147b65;
+      --accent-dark: #0f5f4f;
+      --accent-soft: #d9eee7;
+      --danger: #b32632;
+      --danger-soft: #fff0f1;
+      --shadow: 0 18px 45px rgba(36, 56, 47, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: start center;
+      padding: 22px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      letter-spacing: 0;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .panel {
+      width: min(100%, 1040px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .back {
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logout-link {
+      border: 0;
+      background: transparent;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    input {
+      width: 100%;
+      min-height: 33px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 7px 8px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(20, 123, 101, 0.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 31px;
+      border-radius: 5px;
+      padding: 0 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn.secondary {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn.danger {
+      border: 1px solid #efb8bd;
+      background: #fff;
+      color: var(--danger);
+    }
+
+    .btn.cancel {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+    }
+
+    .agents {
+      margin-top: 6px;
+      overflow: auto;
+    }
+
+    .agents-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 270px;
+      gap: 14px;
+      align-items: start;
+      margin-top: 12px;
+    }
+
+    .priority-box {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfdfc;
+      overflow: hidden;
+    }
+
+    .priority-title {
+      margin: 0;
+      padding: 10px 12px;
+      background: #edf5f1;
+      color: #005446;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .priority-list {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-height: 420px;
+      overflow: auto;
+    }
+
+    .priority-item {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+      min-height: 38px;
+      border-top: 1px solid var(--line);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .priority-num {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 900;
+    }
+
+    .priority-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 10px;
+      color: #000;
+      font-size: 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #edf5f1;
+      color: #005446;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    td {
+      height: 38px;
+    }
+
+    .mini-btn {
+      min-height: 24px;
+      border-radius: 5px;
+      padding: 0 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .mini-btn.edit {
+      margin-right: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .active-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-right: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .active-toggle input {
+      width: 16px;
+      min-height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .empty {
+      margin-top: 8px;
+      border: 1px dashed var(--line);
+      border-radius: 7px;
+      padding: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .agents-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="topline">
+      <h1>Agentes</h1>
+      <div class="top-actions">
+        <a class="back" href="index.html">Volver</a>
+        <button class="logout-link" id="logoutBtn" type="button">Salir</button>
+      </div>
+    </div>
+
+    <form id="agentForm" class="form-grid">
+      <div class="two">
+        <label>
+          Nombre
+          <input id="firstName" autocomplete="given-name" required>
+        </label>
+        <label>
+          Apellido
+          <input id="lastName" autocomplete="family-name" required>
+        </label>
+      </div>
+      <label>
+        Dirección
+        <input id="address" autocomplete="street-address" required>
+      </label>
+      <label>
+        Teléfono
+        <input id="phone" autocomplete="tel" required>
+      </label>
+      <button class="btn" id="submitBtn" type="submit">Agregar agente</button>
+      <button class="btn cancel" id="cancelEditBtn" type="button" hidden>Cancelar edición</button>
+    </form>
+
+    <section class="agents-layout">
+      <div class="agents" id="agentsList"></div>
+      <aside class="priority-box">
+        <h2 class="priority-title">Orden de prioridad</h2>
+        <ul class="priority-list" id="priorityList"></ul>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = "guardias-pasivas-agentes";
+    const scheduleKey = "guardias-pasivas-diagrama";
+    const useServer = location.protocol !== "file:";
+    const els = {
+      agentForm: document.querySelector("#agentForm"),
+      firstName: document.querySelector("#firstName"),
+      lastName: document.querySelector("#lastName"),
+      address: document.querySelector("#address"),
+      phone: document.querySelector("#phone"),
+      agentsList: document.querySelector("#agentsList"),
+      priorityList: document.querySelector("#priorityList"),
+      submitBtn: document.querySelector("#submitBtn"),
+      cancelEditBtn: document.querySelector("#cancelEditBtn"),
+      logoutBtn: document.querySelector("#logoutBtn")
+    };
+
+    let agents = [];
+    let editingIndex = null;
+
+    async function loadAgents() {
+      if (useServer) {
+        const response = await fetch("/api/agents");
+        if (!response.ok) return [];
+        return await response.json();
+      }
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function saveAgents() {
+      if (useServer) {
+        const response = await fetch("/api/agents", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(agents)
+        });
+        if (response.status === 401) location.href = "login.html";
+        return;
+      }
+      localStorage.setItem(storageKey, JSON.stringify(agents));
+    }
+
+    async function loadSchedule() {
+      if (useServer) {
+        const response = await fetch("/api/schedule");
+        if (!response.ok) return null;
+        return await response.json();
+      }
+      try {
+        return JSON.parse(localStorage.getItem(scheduleKey)) || null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function saveSchedule(schedule) {
+      if (!schedule) return;
+      if (useServer) {
+        const response = await fetch("/api/schedule", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(schedule)
+        });
+        if (response.status === 401) location.href = "login.html";
+        return;
+      }
+      localStorage.setItem(scheduleKey, JSON.stringify(schedule));
+    }
+
+    async function clearSchedule() {
+      if (useServer) {
+        const response = await fetch("/api/schedule", { method: "DELETE" });
+        if (response.status === 401) location.href = "login.html";
+      } else {
+        localStorage.removeItem(scheduleKey);
+      }
+    }
+
+    async function updateAgentInSchedule(agentIndex, agent) {
+      const schedule = await loadSchedule();
+      if (!schedule || !Array.isArray(schedule.ranges)) return;
+
+      schedule.ranges = schedule.ranges.map((range) => (
+        range.agentIndex === agentIndex ? { ...range, agent: { ...agent } } : range
+      ));
+      if (Array.isArray(schedule.assignments)) {
+        schedule.assignments = schedule.assignments.map((item) => (
+          item.agentIndex === agentIndex ? { ...item, agent: { ...agent } } : item
+        ));
+      }
+      if (schedule.counts) {
+        const nextCounts = {};
+        schedule.ranges.forEach((range) => {
+          const key = fullName(range.agent);
+          nextCounts[key] = (nextCounts[key] || 0) + (range.days || 0);
+        });
+        schedule.counts = nextCounts;
+      }
+
+      await saveSchedule(schedule);
+    }
+
+    function fullName(agent) {
+      return `${agent.lastName}, ${agent.firstName}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderAgents() {
+      if (!agents.length) {
+        els.agentsList.innerHTML = `<div class="empty">No hay agentes cargados.</div>`;
+        els.priorityList.innerHTML = `<li class="priority-item">No hay agentes cargados.</li>`;
+        return;
+      }
+
+      const sortedAgents = agents
+        .map((agent, index) => ({ agent, index }))
+        .sort((a, b) => fullName(a.agent).localeCompare(fullName(b.agent), "es", { sensitivity: "base" }));
+
+      els.agentsList.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Agente</th>
+              <th>Dirección</th>
+              <th>Teléfono</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sortedAgents.map(({ agent, index }) => `
+              <tr>
+                <td>${escapeHtml(fullName(agent))}</td>
+                <td>${escapeHtml(agent.address)}</td>
+                <td>${escapeHtml(agent.phone)}</td>
+                <td>
+                  <label class="active-toggle">
+                    <input type="checkbox" data-active="${index}" ${agent.active === false ? "" : "checked"}>
+                    Activo
+                  </label>
+                  <button class="mini-btn edit" type="button" data-edit="${index}">Editar</button>
+                  <button class="mini-btn" type="button" data-remove="${index}">Quitar</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      els.priorityList.innerHTML = agents.map((agent, index) => `
+        <li class="priority-item">
+          <span class="priority-num">${index + 1}</span>
+          <span class="priority-name" title="${escapeHtml(fullName(agent))}">${escapeHtml(fullName(agent))}</span>
+        </li>
+      `).join("");
+    }
+
+    els.agentForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const agent = {
+        firstName: els.firstName.value.trim(),
+        lastName: els.lastName.value.trim(),
+        address: els.address.value.trim(),
+        phone: els.phone.value.trim(),
+        active: editingIndex === null ? true : agents[editingIndex].active !== false
+      };
+
+      const wasEditing = editingIndex !== null;
+      if (!wasEditing) {
+        agents.push(agent);
+      } else {
+        agents[editingIndex] = agent;
+      }
+
+      await saveAgents();
+      if (wasEditing) {
+        await updateAgentInSchedule(editingIndex, agent);
+      }
+      resetForm();
+      renderAgents();
+    });
+
+    els.agentsList.addEventListener("click", async (event) => {
+      const editIndex = event.target.dataset.edit;
+      if (editIndex !== undefined) {
+        startEdit(Number(editIndex));
+        return;
+      }
+
+      const activeIndex = event.target.dataset.active;
+      if (activeIndex !== undefined) {
+        agents[Number(activeIndex)] = {
+          ...agents[Number(activeIndex)],
+          active: event.target.checked
+        };
+        await saveAgents();
+        renderAgents();
+        return;
+      }
+
+      const removeIndex = event.target.dataset.remove;
+      if (removeIndex === undefined) return;
+      agents.splice(Number(removeIndex), 1);
+      await saveAgents();
+      await clearSchedule();
+      if (editingIndex === Number(removeIndex)) {
+        resetForm();
+      }
+      renderAgents();
+    });
+
+    els.cancelEditBtn.addEventListener("click", resetForm);
+    els.logoutBtn.addEventListener("click", async () => {
+      if (useServer) {
+        await fetch("/api/logout", { method: "POST" });
+      }
+      location.href = "login.html";
+    });
+
+    function startEdit(index) {
+      const agent = agents[index];
+      editingIndex = index;
+      els.firstName.value = agent.firstName;
+      els.lastName.value = agent.lastName;
+      els.address.value = agent.address;
+      els.phone.value = agent.phone;
+      els.submitBtn.textContent = "Guardar cambios";
+      els.cancelEditBtn.hidden = false;
+      els.firstName.focus();
+    }
+
+    function resetForm() {
+      editingIndex = null;
+      els.agentForm.reset();
+      els.submitBtn.textContent = "Agregar agente";
+      els.cancelEditBtn.hidden = true;
+    }
+
+    async function init() {
+      agents = await loadAgents();
+      renderAgents();
+    }
+
+    init();
+  </script>
+</body>
+</html>

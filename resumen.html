@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumen de guardias</title>
+  <style>
+    :root {
+      --bg: #eef4f1;
+      --surface: #fff;
+      --line: #111;
+      --soft-line: #c8d4ce;
+      --accent: #0070c0;
+      --green: #00b050;
+      --text: #111;
+      --muted: #5d6b64;
+      --brand: #147b65;
+      --shadow: 0 18px 45px rgba(36, 56, 47, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      letter-spacing: 0;
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 18px 0 30px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    select {
+      min-height: 34px;
+      border: 1px solid var(--soft-line);
+      border-radius: 5px;
+      background: #fff;
+      padding: 6px 9px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      border: 1px solid var(--soft-line);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--brand);
+      padding: 0 12px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .sheet-shell {
+      overflow: auto;
+      border: 1px solid var(--soft-line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 10px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      background: #fff;
+      border: 1px solid var(--soft-line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      border: 0;
+      border-right: 1px solid var(--soft-line);
+      border-bottom: 1px solid var(--soft-line);
+      padding: 0;
+      height: 24px;
+      font-size: 11px;
+      line-height: 1.2;
+      text-align: center;
+      vertical-align: middle;
+      color: #000;
+    }
+
+    tr > :last-child {
+      border-right: 0;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .year-head {
+      height: 28px;
+      background: #f8fbf9;
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .name-head {
+      width: 170px;
+      background: #f8fbf9;
+      border-right: 2px solid var(--soft-line);
+    }
+
+    .month-head {
+      height: 30px;
+      background: #edf5f1;
+      color: #004d40;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .range-head {
+      height: 26px;
+      background: #fff;
+      color: #1f2b26;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .name-cell {
+      width: 170px;
+      border-right: 2px solid var(--soft-line);
+      padding: 0 8px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 800;
+      background: #fbfdfc;
+    }
+
+    .summary-cell {
+      width: 46px;
+      background: #fff;
+    }
+
+    .marker {
+      background: var(--accent);
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .inactive-row td {
+      background: #4b5560;
+      color: #fff;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .inactive-row .marker {
+      background: #2f79b7;
+    }
+
+    .inactive-row .missed {
+      background: #111;
+    }
+
+    .missed {
+      background: #111;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .empty {
+      padding: 24px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .app {
+        width: 100%;
+        padding: 0;
+      }
+
+      .sheet-shell {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      table {
+        min-width: 0;
+      }
+
+      @page {
+        size: landscape;
+        margin: 8mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="toolbar">
+      <h1>Resumen de guardias asignadas</h1>
+      <div class="controls">
+        <label>
+          Año
+          <select id="yearSelect"></select>
+        </label>
+        <a class="btn" href="index.html">Volver</a>
+        <button class="btn" id="printBtn" type="button">Imprimir</button>
+      </div>
+    </header>
+
+    <section class="sheet-shell" id="summaryShell"></section>
+  </main>
+
+  <script>
+    const agentsKey = "guardias-pasivas-agentes";
+    const scheduleKey = "guardias-pasivas-diagrama";
+    const useServer = location.protocol !== "file:";
+    const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+    const els = {
+      yearSelect: document.querySelector("#yearSelect"),
+      summaryShell: document.querySelector("#summaryShell"),
+      printBtn: document.querySelector("#printBtn")
+    };
+
+    let agents = [];
+    let schedule = null;
+
+    function endpointForKey(key) {
+      return key === agentsKey ? "/api/agents" : "/api/schedule";
+    }
+
+    async function loadJson(key, fallback) {
+      if (useServer) {
+        const response = await fetch(endpointForKey(key));
+        if (!response.ok) return fallback;
+        return await response.json();
+      }
+      try {
+        return JSON.parse(localStorage.getItem(key)) || fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function fullNameNatural(agent) {
+      return `${agent.lastName} ${agent.firstName}`;
+    }
+
+    function fromIso(value) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function collectYears() {
+      const years = new Set([new Date().getFullYear()]);
+      if (schedule && Array.isArray(schedule.ranges)) {
+        schedule.ranges.forEach((range) => {
+          if (!range.startIso || !range.endIso) return;
+          years.add(fromIso(range.startIso).getFullYear());
+          years.add(fromIso(range.endIso).getFullYear());
+        });
+      }
+      return [...years].sort((a, b) => a - b);
+    }
+
+    function formatDayRange(start, end) {
+      const first = String(start.getDate()).padStart(2, "0");
+      const last = String(end.getDate()).padStart(2, "0");
+      return first === last ? String(end.getDate()) : `${first}-${last}`;
+    }
+
+    function rangeSegmentForMonth(range, year, monthIndex) {
+      if (!range.startIso || !range.endIso) return null;
+      const monthStart = new Date(year, monthIndex, 1);
+      const monthEnd = new Date(year, monthIndex + 1, 0);
+      const rangeStart = fromIso(range.startIso);
+      const rangeEnd = fromIso(range.endIso);
+      const overlapStart = rangeStart > monthStart ? rangeStart : monthStart;
+      const overlapEnd = rangeEnd < monthEnd ? rangeEnd : monthEnd;
+      if (overlapStart > overlapEnd) return "";
+      return {
+        agentIndex: range.agentIndex,
+        label: formatDayRange(overlapStart, overlapEnd),
+        status: range.status || "done",
+        sortIso: `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(overlapStart.getDate()).padStart(2, "0")}`
+      };
+    }
+
+    function rangesForYear(year) {
+      if (!schedule || !Array.isArray(schedule.ranges)) return [];
+      const yearStart = new Date(year, 0, 1);
+      const yearEnd = new Date(year, 11, 31);
+      return schedule.ranges
+        .filter((range) => range.startIso && range.endIso && fromIso(range.startIso) <= yearEnd && yearStart <= fromIso(range.endIso))
+        .sort((a, b) => a.startIso.localeCompare(b.startIso));
+    }
+
+    function monthSegments(year) {
+      return Array.from({ length: 12 }, (_, monthIndex) => {
+        const segments = schedule && Array.isArray(schedule.ranges)
+          ? schedule.ranges
+              .map((range) => rangeSegmentForMonth(range, year, monthIndex))
+              .filter(Boolean)
+              .sort((a, b) => a.sortIso.localeCompare(b.sortIso))
+          : [];
+        return segments.length ? segments : [null];
+      });
+    }
+
+    function renderYearOptions() {
+      const years = collectYears();
+      els.yearSelect.innerHTML = years.map((year) => `<option value="${year}">${year}</option>`).join("");
+      els.yearSelect.value = String(years[years.length - 1]);
+    }
+
+    function renderSummary() {
+      const year = Number(els.yearSelect.value);
+      if (!agents.length) {
+        els.summaryShell.innerHTML = `<div class="empty">No hay agentes cargados.</div>`;
+        return;
+      }
+
+      const segmentsByMonth = monthSegments(year);
+      const totalColumns = segmentsByMonth.reduce((sum, segments) => sum + segments.length, 0);
+      const monthHeader = monthNames.map((month, index) => `<th class="month-head" colspan="${segmentsByMonth[index].length}">${month}</th>`).join("");
+      const rangeHeader = segmentsByMonth.map((segments) => (
+        segments.map((segment) => `<th class="range-head">${segment ? escapeHtml(segment.label) : ""}</th>`).join("")
+      )).join("");
+
+      const rows = agents.map((agent, agentIndex) => `
+        <tr class="${agent.active === false ? "inactive-row" : ""}">
+          <td class="name-cell">${escapeHtml(fullNameNatural(agent))}</td>
+          ${segmentsByMonth.map((segments) => (
+            segments.map((segment) => {
+              const className = segment && segment.agentIndex === agentIndex
+                ? segment.status === "missed" ? "missed" : "marker"
+                : "";
+              return `<td class="summary-cell ${className}"></td>`;
+            }).join("")
+          )).join("")}
+        </tr>
+      `).join("");
+
+      els.summaryShell.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th class="name-head"></th>
+              <th class="year-head" colspan="${totalColumns}">${year}</th>
+            </tr>
+            <tr>
+              <th class="name-head"></th>
+              ${monthHeader}
+            </tr>
+            <tr>
+              <th class="name-head"></th>
+              ${rangeHeader}
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    els.yearSelect.addEventListener("change", renderSummary);
+    els.printBtn.addEventListener("click", () => window.print());
+
+    async function init() {
+      agents = await loadJson(agentsKey, []);
+      schedule = await loadJson(scheduleKey, null);
+      renderYearOptions();
+      renderSummary();
+    }
+
+    init();
+  </script>
+</body>
+</html>
